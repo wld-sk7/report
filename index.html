@@ -1,7 +1,339 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Dragons WLD SK7</title>
-<style>body{font-family:-apple-system,Segoe UI,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;color:#222}
-h1{color:#8c1c17}</style></head><body><h1>Dragons WLD SK7</h1>
-<p>The interactive clan report is coming soon. Until then: <a href="https://bit.ly/3VcyWU0">full report (PDF)</a>.</p>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dragons WLD SK7</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f5f3;--surface:#ffffff;--text:#191919;--text2:#666666;--hair:#e7e7e7;--axis:#c2c2c2;
+  --brand:#8c1c17;--s1:#257de0;--s2:#f47230;--med:#6b6b6b;
+  --good:#006c10;--bad:#b3261e;--goodbg:#e6f4e8;--badbg:#fbe9e7;--ring:rgba(11,11,11,.10);
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#111111;--surface:#191919;--text:#efefef;--text2:#9c9c9c;--hair:#303030;--axis:#474747;
+  --brand:#e0605a;--s1:#338ced;--s2:#e76624;--med:#a0a0a0;
+  --good:#53c556;--bad:#ff7a70;--goodbg:#16301a;--badbg:#3a1a18;--ring:rgba(255,255,255,.10);
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--s1);text-decoration:none}a:hover{text-decoration:underline}
+header{background:var(--surface);border-bottom:1px solid var(--hair);position:sticky;top:0;z-index:5}
+.hd{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.logo{font-weight:700;color:var(--brand);font-size:17px}
+.asof{color:var(--text2);font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:5px 10px;border-radius:6px;color:var(--text);font-size:14px}
+nav a.on{background:var(--brand);color:#fff;text-decoration:none}
+#q{margin-left:auto;padding:6px 10px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px;min-width:180px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0 2px}h2{font-size:18px;margin:26px 0 8px}h3{font-size:15px;margin:16px 0 6px}
+.sub{color:var(--text2);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:12px 14px}
+.tile .k{color:var(--text2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tile .v{font-size:26px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .x{color:var(--text2);font-size:13px;margin-top:2px}
+.tile.hero{grid-column:span 2;border-left:4px solid var(--brand)}
+@media (max-width:420px){.tile.hero{grid-column:span 1}}
+.bar{height:8px;border-radius:4px;background:var(--hair);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--s1);border-radius:4px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;font-weight:600}
+.pill.pos{background:var(--goodbg)}.pill.neg{background:var(--badbg)}
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--ring);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--hair)}
+th{font-size:12px;color:var(--text2);font-weight:600;position:sticky;top:0;background:var(--surface);cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+th.sorted::after{content:" \25BE"}th.sorted.asc::after{content:" \25B4"}
+tr:hover td{background:rgba(127,127,127,.06)}
+td.low{color:var(--bad);font-weight:600}
+td.hi{color:var(--good);font-weight:600}
+.muted{color:var(--text2)}
+.info{opacity:.92}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text2);margin:6px 0 2px}
+.legend span::before{content:"";display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.legend span.box::before{height:10px;width:10px}
+.legend span.dash::before{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--text);border:1px solid var(--axis);border-radius:6px;padding:6px 9px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.15);display:none;z-index:20;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.parts{display:grid;grid-template-columns:120px 1fr 40px;gap:4px 10px;font-size:13px;align-items:center}
+.parts .pb{height:6px;background:var(--hair);border-radius:3px}.parts .pb i{display:block;height:100%;background:var(--med);border-radius:3px}
+ul.rules{padding-left:18px}ul.rules li{margin:6px 0}
+footer{max-width:1100px;margin:24px auto;padding:0 16px 30px;color:var(--text2);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <span class="logo">Dragons &middot; WLD SK7</span>
+  <span class="asof" id="asof"></span>
+  <nav id="nav">
+    <a href="#/">Players</a><a href="#/chests">Chests</a><a href="#/ancients">Ancients</a><a href="#/resources">Resources</a><a href="#/rules">Rules</a>
+  </nav>
+  <input id="q" type="search" placeholder="Find player..." list="names" autocomplete="off">
+  <datalist id="names"></datalist>
+</div></header>
+<main id="app"><p class="muted">Loading...</p></main>
+<footer id="foot"></footer>
+<div id="tip"></div>
+<script>
+"use strict";
+let D=null;const byId={},byName={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=new Intl.NumberFormat("en-US");
+const n0=v=>v==null?"-":nf.format(Math.round(v));
+const big=v=>{if(v==null)return"-";const a=Math.abs(v);if(a>=1e9)return(v/1e9).toFixed(2)+"B";if(a>=1e6)return(v/1e6).toFixed(1)+"M";if(a>=1e4)return(v/1e3).toFixed(0)+"k";return n0(v)};
+const pct=(v,d=1)=>v==null?"-":(v>0?"+":"")+(+v).toFixed(d).replace(/\.0+$/,"")+"%";
+const sgn=v=>v==null?"-":(v>0?"+":"")+n0(v);
+const cls=v=>v==null?"":(v>=0?"pos":"neg");
+const dd=s=>s?s.slice(8,10)+"."+s.slice(5,7)+".":"";
+const rankName=r=>r?r.charAt(0).toUpperCase()+r.slice(1):"";
+
+/* ---------- tooltip ---------- */
+const tip=$("#tip");
+function showTip(e,html){tip.innerHTML=html;tip.style.display="block";const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=e.clientX+14,y=e.clientY-h-10;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y<8)y=e.clientY+16;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.style.display="none"}
+document.addEventListener("scroll",hideTip,true);
+
+/* ---------- charts (SVG, one y-axis) ---------- */
+function niceMax(v){if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=3?3:m<=4?4:m<=5?5:m<=6?6:m<=8?8:10)*p}
+let CID=0;
+function chartW(half){const m=($("#app").clientWidth||760)-32;const full=Math.max(260,m-30);return half&&m>=654?Math.max(260,(m-14)/2-30):full}
+/* opts: labels[], bars:{vals,color,name,partial(i)}, lines:[{vals,color,name,dash,step}], fmt, tipRows(i) */
+function chart(o){
+  const id="c"+(++CID),W=chartW(o.half),H=o.h||(W<500?200:260),L=52,R=10,T=10,B=28,n=o.labels.length;
+  const all=[];(o.bars?[o.bars.vals]:[]).concat((o.lines||[]).map(l=>l.vals)).forEach(a=>a.forEach(v=>{if(v!=null)all.push(v)}));
+  const ymax=niceMax(Math.max(1,...all)),pw=W-L-R,ph=H-T-B,bw=pw/Math.max(n,1);
+  const X=i=>L+bw*i+bw/2,Y=v=>T+ph-(v/ymax)*ph;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%" role="img" aria-label="${esc(o.title||"chart")}">`;
+  for(let k=0;k<=4;k++){const v=ymax*k/4,y=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(${k?"--hair":"--axis"})" stroke-width="1"/>`+
+    `<text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text2)">${(o.fmt||big)(v)}</text>`}
+  const step=Math.max(1,Math.ceil(n/Math.min(o.maxTicks||12,Math.floor(W/56))));
+  for(let i=0;i<n;i+=step)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--text2)">${esc(o.labels[i])}</text>`;
+  if(o.bars){const b=o.bars,w=Math.max(2,Math.min(26,bw-2));
+    b.vals.forEach((v,i)=>{if(v==null||v<=0)return;const y=Y(v),h=T+ph-y,x=X(i)-w/2,r=Math.min(4,w/2,h);
+      const op=b.partial&&b.partial(i)?.45:1;
+      s+=`<path d="M${x},${T+ph}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${T+ph}Z" fill="${b.color}" opacity="${op}"/>`})}
+  (o.lines||[]).forEach(l=>{let d="",pen=false;l.vals.forEach((v,i)=>{if(v==null){pen=false;return}
+      if(l.step){const x0=X(i)-bw/2,x1=X(i)+bw/2;d+=(pen?"L":"M")+x0+","+Y(v)+"L"+x1+","+Y(v)}
+      else d+=(pen?"L":"M")+X(i)+","+Y(v);pen=true});
+    s+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="2" stroke-linejoin="round" ${l.dash?'stroke-dasharray="5 4"':""}/>`});
+  s+=`<line id="${id}x" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--axis)" stroke-width="1" visibility="hidden"/>`;
+  for(let i=0;i<n;i++)s+=`<rect data-i="${i}" x="${X(i)-bw/2}" y="${T}" width="${bw}" height="${ph}" fill="transparent"/>`;
+  s+="</svg>";
+  const leg=[];if(o.bars)leg.push(`<span class="box" style="--c:${o.bars.color}">${esc(o.bars.name)}</span>`);
+  (o.lines||[]).forEach(l=>leg.push(`<span class="${l.dash?"dash":""}" style="--c:${l.color}">${esc(l.name)}</span>`));
+  const html=`<div class="chart" id="${id}">${leg.length>1?`<div class="legend">${leg.join("")}</div>`:""}${s}</div>`;
+  setTimeout(()=>{const el=document.getElementById(id);if(!el)return;const cross=document.getElementById(id+"x");
+    el.querySelectorAll("rect[data-i]").forEach(r=>{const i=+r.dataset.i;
+      r.addEventListener("mousemove",e=>{cross.setAttribute("x1",X(i));cross.setAttribute("x2",X(i));cross.setAttribute("visibility","visible");showTip(e,o.tip(i))});
+      r.addEventListener("mouseleave",()=>{cross.setAttribute("visibility","hidden");hideTip()});
+      r.addEventListener("click",e=>showTip(e,o.tip(i)))})},0);
+  return html}
+const tipHtml=(head,rows)=>`<b>${esc(head)}</b>`+rows.filter(r=>r).map(r=>`<br>${r}`).join("");
+
+/* ---------- sortable table ---------- */
+let TID=0;
+function table(cols,rows,opt={}){
+  const id="t"+(++TID);
+  const state={k:opt.sort??0,asc:opt.asc??true};
+  function body(){const c=cols[state.k],key=c.sort||c.v;
+    const r=rows.slice().sort((a,b)=>{let x=key(a),y=key(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;
+      if(typeof x==="string")return state.asc?x.localeCompare(y):y.localeCompare(x);return state.asc?x-y:y-x});
+    return r.map(row=>"<tr>"+cols.map(c=>{const cl=c.cls?c.cls(row):"";return`<td class="${cl}">${c.f?c.f(row):esc(c.v(row))}</td>`}).join("")+"</tr>").join("")}
+  function head(){return"<tr>"+cols.map((c,i)=>`<th data-k="${i}" class="${i===state.k?"sorted"+(state.asc?" asc":""):""}" title="${esc(c.t||"")}">${esc(c.h)}</th>`).join("")+"</tr>"}
+  setTimeout(()=>{const el=document.getElementById(id);if(!el)return;
+    el.addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=+th.dataset.k;
+      if(state.k===k)state.asc=!state.asc;else{state.k=k;state.asc=cols[k].asc??false}
+      el.querySelector("thead").innerHTML=head();el.querySelector("tbody").innerHTML=body()})},0);
+  return`<div class="tw"><table id="${id}"><thead>${head()}</thead><tbody>${body()}</tbody></table></div>`}
+const plink=p=>`<a href="#/p/${p.id}">${esc(p.name)}</a>`;
+
+/* ---------- pages ---------- */
+function completeDays(){return D.days.filter(d=>d<D.game_day)}
+function pageOverview(){
+  const P=D.players,lastDay=completeDays().slice(-1)[0];
+  const li=D.days.indexOf(lastDay);
+  const vals=P.map(p=>p.crypt[li]).filter(v=>v!=null).sort((a,b)=>a-b);
+  const med=vals.length?vals[Math.floor(vals.length/2)]:null;
+  const behind=P.filter(p=>p.goal.balance!=null&&p.goal.balance<0).length;
+  const yTotal=vals.reduce((a,b)=>a+b,0);
+  const metY=P.filter(p=>{const l=p.goal.log.find(x=>x.day===lastDay);return l&&l.actual>=l.target}).length;
+  const lt=D.clan.crypt_lt.slice(-30);
+  let h=`<h1>Clan overview</h1><div class="sub">Crypt points count common, rare and epic crypts. Game day resets at 18:00 Berlin time (17:00 UTC).</div>
+  <div class="tiles">
+   <div class="tile"><div class="k">Members</div><div class="v">${D.clan.members}</div><div class="x">total might ${big(D.clan.total_might)}</div></div>
+   <div class="tile"><div class="k">Crypt points ${dd(lastDay)}</div><div class="v">${big(yTotal)}</div><div class="x">clan total, last complete day</div></div>
+   <div class="tile"><div class="k">Median player ${dd(lastDay)}</div><div class="v">${n0(med)}</div><div class="x">base target ${n0(D.base)} per day</div></div>
+   <div class="tile"><div class="k">Target met ${dd(lastDay)}</div><div class="v">${metY} <span class="muted" style="font-size:15px">/ ${P.length}</span></div><div class="x">${behind} players with negative balance</div></div>
+  </div>
+  <div class="card">${chart({title:"Clan crypt points per day",labels:lt.map(x=>dd(x.day)),
+     bars:{vals:lt.map(x=>x.total),color:"var(--s1)",name:"Clan total",partial:i=>lt[i].partial},
+     tip:i=>tipHtml(dd(lt[i].day)+(lt[i].partial?" (running)":""),["Clan total: "+n0(lt[i].total),"Median player: "+n0(lt[i].med)])})}
+   <div class="sub">Clan total of crypt points per game day. Today (lighter) is still running.</div></div>
+  <h2>Players and chest targets</h2>
+  <div class="sub">Click a name for the personal page. Balance = sum of (actual - target) over all complete days since ${dd(D.goals_start)}</div>`;
+  h+=table([
+    {h:"Player",v:p=>p.name,f:p=>plink(p)+(p.lead?` <span class="muted">${rankName(p.rank)}</span>`:""),asc:true},
+    {h:"G",v:p=>p.G,t:"Guardsmen level"},
+    {h:"Target / day",v:p=>p.goal.target,f:p=>n0(p.goal.target),t:"Personal daily crypt target"},
+    {h:"Today",v:p=>p.goal.today_target?p.goal.today/p.goal.today_target:null,f:p=>p.goal.today==null?"-":n0(p.goal.today)+` <span class="muted">(${Math.round(100*p.goal.today/Math.max(1,p.goal.today_target))}%)</span>`,t:"Crypt points of the running game day"},
+    {h:"Balance",v:p=>p.goal.balance,f:p=>sgn(p.goal.balance),cls:p=>cls(p.goal.balance)},
+    {h:"Crypts 7d",v:p=>p.crypt7,f:p=>n0(p.crypt7)},
+    {h:"7d pct",v:p=>p.crypt7_pct,f:p=>p.crypt7_pct==null?"-":Math.round(p.crypt7_pct),cls:p=>p.crypt7_pct!=null&&p.crypt7_pct<=25?"low":(p.crypt7_pct>=75?"hi":"")},
+    {h:"Score",v:p=>p.score,f:p=>p.score==null?"-":Math.round(p.score),t:"Overall score, percentile 0-100"},
+  ],P,{sort:0,asc:true});
+  return h}
+
+function pageChests(){
+  const lt=D.clan.crypt_lt.slice(-30);
+  let h=`<h1>Chests</h1><div class="sub">Crypt points per player and day. Each day uses the Chest Tracker points valid on that day.</div>
+  <div class="card">${chart({title:"Crypt points per player",labels:lt.map(x=>dd(x.day)),
+    lines:[{vals:lt.map(x=>x.q3),color:"var(--s1)",name:"Top quarter (Q3)"},{vals:lt.map(x=>x.med),color:"var(--med)",name:"Median"},{vals:lt.map(x=>x.q1),color:"var(--s2)",name:"Bottom quarter (Q1)",dash:true}],
+    tip:i=>tipHtml(dd(lt[i].day)+(lt[i].partial?" (running)":""),["Q3: "+n0(lt[i].q3),"Median: "+n0(lt[i].med),"Q1: "+n0(lt[i].q1)])})}</div>
+  <h2>All players</h2>`;
+  const cd=completeDays(),last7=cd.slice(-7).map(d=>D.days.indexOf(d));
+  h+=table([
+    {h:"Player",v:p=>p.name,f:plink,asc:true},
+    {h:"Crypts total",v:p=>p.crypt_cum,f:p=>n0(p.crypt_cum),t:"Since tracking started"},
+    {h:"Crypts 7d",v:p=>p.crypt7,f:p=>n0(p.crypt7)},
+    {h:"Avg / day",v:p=>{const v=last7.map(i=>p.crypt[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null},f:p=>{const v=last7.map(i=>p.crypt[i]).filter(x=>x!=null);return v.length?n0(v.reduce((a,b)=>a+b,0)/v.length):"-"},t:"Average of the last 7 complete days in the clan"},
+    {h:"7d pct",v:p=>p.crypt7_pct,f:p=>p.crypt7_pct==null?"-":Math.round(p.crypt7_pct),cls:p=>p.crypt7_pct!=null&&p.crypt7_pct<=25?"low":(p.crypt7_pct>=75?"hi":"")},
+    {h:"Other chests 7d",v:p=>p.other7,f:p=>n0(p.other7),t:"Citadels, events, store ... (not part of the target)"},
+    {h:"Target / day",v:p=>p.goal.target,f:p=>n0(p.goal.target)},
+    {h:"Balance",v:p=>p.goal.balance,f:p=>sgn(p.goal.balance),cls:p=>cls(p.goal.balance)},
+  ],D.players,{sort:4,asc:false});
+  return h}
+
+function pageAncients(){
+  const R=D.clan.rise,T=D.clan.treasure,rd=D.rise_days,td=D.tre_days;
+  let h=`<h1>Ancients</h1><div class="sub">Rise of the Ancients and Ancients Treasure. The result of each event adjusts the personal daily crypt target until the next event.</div>
+  <div class="grid2"><div class="card"><h3 style="margin-top:0">Rise of the Ancients</h3>${chart({title:"Rise median",half:true,h:200,labels:R.map(x=>dd(x.day)),
+    bars:{vals:R.map(x=>x.med),color:"var(--s1)",name:"Median player"},
+    tip:i=>tipHtml(dd(R[i].day),["Median: "+n0(R[i].med),"Q1: "+n0(R[i].q1)+" / Q3: "+n0(R[i].q3),"Clan total: "+big(R[i].total),"Players: "+R[i].n])})}</div>
+  <div class="card"><h3 style="margin-top:0">Ancients Treasure</h3>${chart({title:"Treasure median",half:true,h:200,labels:T.map(x=>dd(x.day)),
+    bars:{vals:T.map(x=>x.med),color:"var(--s2)",name:"Median player"},
+    tip:i=>tipHtml(dd(T[i].day),["Median: "+n0(T[i].med),"Q1: "+n0(T[i].q1)+" / Q3: "+n0(T[i].q3),"Clan total: "+big(T[i].total),"Players: "+T[i].n])})}</div></div>
+  <h2>Players</h2><div class="sub">Points per event. Effects in % apply to the daily crypt target (positive = more crypts).</div>`;
+  const rmed={},tmed={};R.forEach(x=>rmed[x.day]=x.med);T.forEach(x=>tmed[x.day]=x.med);
+  const lowc=(v,m)=>v!=null&&m&&v<m?"low":"";
+  const cols=[{h:"Player",v:p=>p.name,f:plink,asc:true},{h:"G",v:p=>p.G}];
+  rd.slice(-4).forEach(d=>{const i=rd.indexOf(d);cols.push({h:"Rise "+dd(d),v:p=>p.rise_hist[i],f:p=>big(p.rise_hist[i]),cls:p=>lowc(p.rise_hist[i],rmed[d])})});
+  td.slice(-3).forEach(d=>{const i=td.indexOf(d);cols.push({h:"Treas. "+dd(d),v:p=>p.tre_hist[i],f:p=>n0(p.tre_hist[i]),cls:p=>lowc(p.tre_hist[i],tmed[d])})});
+  cols.push({h:"Rise effect",v:p=>p.goal.rise_eff,f:p=>pct(p.goal.rise_eff,2),cls:p=>p.goal.rise_eff>0?"low":(p.goal.rise_eff<0?"hi":"")});
+  cols.push({h:"Treasure effect",v:p=>p.goal.tre_eff,f:p=>pct(p.goal.tre_eff,2),cls:p=>p.goal.tre_eff>0?"low":(p.goal.tre_eff<0?"hi":"")});
+  cols.push({h:"Target / day",v:p=>p.goal.target,f:p=>n0(p.goal.target)});
+  h+=table(cols,D.players,{sort:0,asc:true})+`<div class="sub" style="margin-top:6px">Red: below the clan median of that event, or an effect that raises the target. Green: an effect that lowers the target.</div>`;
+  return h}
+
+const RES_NAMES={scientifictractates:"Tractates",boards:"Boards",cement:"Cement",steel:"Steel",magicseeds:"Magic seeds",forestessence:"Forest ess.",dragoncoins:"Dragon c.",food:"Food",silver:"Silver",lumber:"Lumber",stone:"Stone",iron:"Iron",speedups:"Speed-ups (d)"};
+function pageResources(){
+  const cols=[{h:"Player",v:r=>r.name,f:r=>r.id?`<a href="#/p/${r.id}">${esc(r.name)}</a>`:esc(r.name),asc:true}];
+  D.res.cols.forEach(c=>cols.push({h:RES_NAMES[c]||c,v:r=>r.vals[c],f:r=>c==="speedups"?(r.vals[c]==null?"-":(+r.vals[c]).toFixed(1)):big(r.vals[c]),cls:r=>r.low[c]?"low":""}));
+  return`<h1>Clan resources</h1><div class="sub">Cumulative donations to the clan since tracking started (dragon coins: net of payouts received). Red: among the 20 lowest of that resource.</div>`+table(cols,D.res.rows,{sort:0,asc:true})}
+
+function pageRules(){
+  return`<h1>Rules</h1><h2>Personal daily crypt target</h2><ul class="rules">${D.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
+  <h2>Score</h2><p>Weighted percentile against the clan (0 = weakest, 100 = strongest): ${esc(D.weights)}. Might and strength are shown for information; the focus is on chests.</p>
+  <p class="muted">Full report with all chapters (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a></p>`}
+
+function pagePlayer(id){
+  const p=byId[id];if(!p)return`<h1>Player not found</h1><p><a href="#/">Back to overview</a></p>`;
+  const g=p.goal,N=D.players.length;
+  const run=g.log.find(x=>x.run),prog=run?Math.min(100,100*run.actual/Math.max(1,run.target)):0;
+  const breakdown=`${n0(D.base)} &times; (1 ${g.rise_eff>=0?"+":"-"} ${Math.abs(g.rise_eff).toFixed(2).replace(/\.?0+$/,"")}% Rise ${g.tre_eff>=0?"+":"-"} ${Math.abs(g.tre_eff).toFixed(2).replace(/\.?0+$/,"")}% Treasure)`;
+  let h=`<div class="sub"><a href="#/">&larr; All players</a></div>
+  <h1>${esc(p.name)}</h1><div class="sub">${esc(rankName(p.rank))} &middot; G${p.G??"?"} M${p.M??"?"} S${p.S??"?"} E${p.E??"?"} &middot; ${p.tenure!=null?Math.floor(p.tenure)+" days in the clan":""}</div>
+  <div class="tiles">
+   <div class="tile hero"><div class="k">Daily crypt target</div><div class="v">${n0(g.target)}</div><div class="x">${breakdown}</div></div>
+   <div class="tile"><div class="k">Today ${run?dd(run.day):""}</div><div class="v">${run?n0(run.actual):"-"}</div><div class="x">of ${run?n0(run.target):"-"} &middot; game day ends 18:00 Berlin</div><div class="bar"><i style="width:${prog}%"></i></div></div>
+   <div class="tile"><div class="k">Balance</div><div class="v ${cls(g.balance)}">${sgn(g.balance)}</div><div class="x">${g.balance==null?"":g.balance>=0?"ahead of target":"behind target"} since ${dd(D.goals_start)}</div></div>
+   <div class="tile"><div class="k">Crypts last 7 days</div><div class="v">${n0(p.crypt7)}</div><div class="x">clan percentile ${p.crypt7_pct==null?"-":Math.round(p.crypt7_pct)}</div></div>
+   <div class="tile"><div class="k">Score</div><div class="v">${p.score==null?"-":Math.round(p.score)}</div><div class="x">percentile &middot; rank ${p.rank_score??"-"} of ${N}</div></div>
+  </div>`;
+  // Chart: crypt points per day vs target
+  const days=D.days,lg={};g.log.forEach(x=>lg[x.day]=x);
+  const cmed=days.map(d=>{const x=D.clan.crypt_lt.find(y=>y.day===d);return x&&!x.partial?x.med:null});
+  h+=`<h2>Crypt points per day</h2><div class="card">${chart({title:"Crypt points per day",labels:days.map(dd),
+    bars:{vals:p.crypt,color:"var(--s1)",name:"Your crypt points",partial:i=>days[i]===D.game_day},
+    lines:[{vals:days.map(d=>lg[d]?lg[d].target:null),color:"var(--brand)",name:"Your target",step:true},{vals:cmed,color:"var(--med)",name:"Clan median",dash:true}],
+    tip:i=>{const d=days[i],l=lg[d];return tipHtml(dd(d)+(d===D.game_day?" (running)":""),["Crypt points: "+n0(p.crypt[i]),l?"Target: "+n0(l.target):"",l&&!l.run?`Day result: <span class="${cls(l.actual-l.target)}">${sgn(l.actual-l.target)}</span>`:"",cmed[i]!=null?"Clan median: "+n0(cmed[i]):""])}})}
+   <div class="sub">The target applies from ${dd(D.goals_start)} on. Today (lighter bar) is still running.</div></div>`;
+  // Ancients
+  h+=`<h2>Ancients and target effects</h2><div class="grid2"><div>`;
+  h+=`<h3>Rise of the Ancients</h3>`;
+  if(g.rise.length){h+=table([
+      {h:"Event",v:e=>e.day,f:e=>dd(e.day),asc:true},{h:"G",v:e=>e.g},{h:"Points",v:e=>e.pts,f:e=>n0(e.pts)},
+      {h:"Minimum",v:e=>e.min,f:e=>big(e.min)},{h:"Target",v:e=>e.target,f:e=>big(e.target)},
+      {h:"Total",v:e=>e.cum,f:e=>big(e.cum),t:"Points summed up since the start"},
+      {h:"Total min / target",v:e=>e.cum_min,f:e=>big(e.cum_min)+" / "+big(e.cum_target)},
+      {h:"Effect",v:e=>e.eff,f:e=>pct(e.eff,2),cls:e=>e.eff>0?"low":(e.eff<0?"hi":"")}],g.rise,{sort:0,asc:true})}
+  else h+=`<p class="muted">No Rise event since ${dd(D.goals_start)} yet (or results not in Chest Tracker yet). Effect 0%.</p>`;
+  h+=`</div><div><h3>Ancients Treasure</h3>`;
+  if(g.treasure.length){h+=table([
+      {h:"Event",v:e=>e.day,f:e=>dd(e.day),asc:true},{h:"Points",v:e=>e.pts,f:e=>n0(e.pts)},
+      {h:"Clan median",v:e=>e.med,f:e=>n0(e.med)},{h:"Top quarter (Q3)",v:e=>e.q3,f:e=>n0(e.q3)},
+      {h:"Effect",v:e=>e.eff,f:e=>pct(e.eff,2),cls:e=>e.eff>0?"low":(e.eff<0?"hi":"")}],g.treasure,{sort:0,asc:true})}
+  else h+=`<p class="muted">No Treasure event since ${dd(D.goals_start)} yet. Effect 0%.</p>`;
+  h+=`</div></div><div class="sub" style="margin-top:6px">Positive effect = higher daily target, negative = lower. Each result counts from the game day after the event until the next event of the same type.</div>`;
+  // Event history vs clan median
+  const rh=D.rise_days.map((d,i)=>({d,v:p.rise_hist[i],m:(D.clan.rise.find(x=>x.day===d)||{}).med}));
+  const th=D.tre_days.map((d,i)=>({d,v:p.tre_hist[i],m:(D.clan.treasure.find(x=>x.day===d)||{}).med}));
+  const hist=(arr,name)=>arr.length?chart({title:name,half:true,h:190,labels:arr.map(x=>dd(x.d)),maxTicks:8,
+    bars:{vals:arr.map(x=>x.v),color:"var(--s1)",name:"Your points"},lines:[{vals:arr.map(x=>x.m),color:"var(--med)",name:"Clan median",dash:true}],
+    tip:i=>tipHtml(dd(arr[i].d),["Your points: "+(arr[i].v==null?"not in clan":n0(arr[i].v)),"Clan median: "+n0(arr[i].m)])}):`<p class="muted">No data.</p>`;
+  h+=`<div class="grid2" style="margin-top:12px"><div class="card"><h3 style="margin-top:0">Rise history</h3>${hist(rh,"Rise history")}</div><div class="card"><h3 style="margin-top:0">Treasure history</h3>${hist(th,"Treasure history")}</div></div>`;
+  // Daily log
+  h+=`<h2>Daily log</h2><div class="sub">Every complete game day: actual crypt points against the target; the difference is carried forward as the balance.</div>`;
+  h+=table([
+    {h:"Game day",v:x=>x.day,f:x=>dd(x.day)+(x.run?' <span class="muted">running</span>':"")},
+    {h:"Rise",v:x=>x.rise,f:x=>pct(x.rise,2)},{h:"Treasure",v:x=>x.tre,f:x=>pct(x.tre,2)},
+    {h:"Target",v:x=>x.target,f:x=>n0(x.target)},{h:"Actual",v:x=>x.actual,f:x=>n0(x.actual)},
+    {h:"Day result",v:x=>x.run?null:x.actual-x.target,f:x=>x.run?"-":sgn(x.actual-x.target),cls:x=>x.run?"":cls(x.actual-x.target)},
+    {h:"Balance",v:x=>x.bal,f:x=>sgn(x.bal),cls:x=>cls(x.bal)}],g.log,{sort:0,asc:false});
+  // Information
+  const parts=[["chests","Crypt chests"],["rise","Rise"],["treasure","Treasure"],["resources","Resources"],["might","Might growth"],["might_abs","Might"],["strength","Strength"],["strength_dev","Strength growth"]];
+  const mg=D.might_grid.map(t=>{const x=new Date(t*1000);return String(x.getDate()).padStart(2,"0")+"."+String(x.getMonth()+1).padStart(2,"0")+"."});
+  const mh=p.might_hist.slice(-mg.length);
+  h+=`<h2>For information</h2><div class="sub">Might and strength are tracked for information. They are not part of the target.</div>
+  <div class="grid2 info"><div class="card"><h3 style="margin-top:0">Score components (percentile)</h3><div class="parts">${parts.map(([k,n])=>`<span>${n}</span><span class="pb"><i style="width:${p.parts[k]??0}%"></i></span><span style="text-align:right">${p.parts[k]==null?"-":Math.round(p.parts[k])}</span>`).join("")}</div>
+   <div class="sub" style="margin-top:8px">Might ${big(p.might)} (percentile ${Math.round(p.might_pct??0)}) &middot; growth ${p.growth==null?"-":p.growth.toFixed(1)+"% over 3 days"} &middot; strength percentile ${Math.round(p.strength??0)}</div></div>
+   <div class="card"><h3 style="margin-top:0">Might</h3>${mh.length?chart({title:"Might",half:true,h:190,labels:mg,maxTicks:7,lines:[{vals:mh,color:"var(--med)",name:"Might"}],tip:i=>tipHtml(mg[i],["Might: "+big(mh[i])])}):'<p class="muted">No data.</p>'}</div></div>`;
+  return h}
+
+/* ---------- router ---------- */
+function route(keep){
+  const hsh=location.hash||"#/",app=$("#app");let page="",nav="#/";
+  if(hsh.startsWith("#/p/")){page=pagePlayer(decodeURIComponent(hsh.slice(4)));nav=""}
+  else if(hsh==="#/chests"){page=pageChests();nav=hsh}
+  else if(hsh==="#/ancients"){page=pageAncients();nav=hsh}
+  else if(hsh==="#/resources"){page=pageResources();nav=hsh}
+  else if(hsh==="#/rules"){page=pageRules();nav=hsh}
+  else page=pageOverview();
+  app.innerHTML=page;hideTip();lastHash=hsh;
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===nav));
+  if(!keep)window.scrollTo(0,0)}
+let lastHash=null,rT=null,lastW=innerWidth;
+window.addEventListener("resize",()=>{if(Math.abs(innerWidth-lastW)<40)return;clearTimeout(rT);rT=setTimeout(()=>{lastW=innerWidth;if(D)route(true)},250)});
+$("#q").addEventListener("change",e=>{const p=byName[e.target.value.trim().toLowerCase()];if(p){location.hash="#/p/"+p.id;e.target.value="";e.target.blur()}});
+$("#q").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const v=e.target.value.trim().toLowerCase();if(!v)return;
+  const p=byName[v]||D.players.find(x=>x.name.toLowerCase().includes(v));if(p){location.hash="#/p/"+p.id;e.target.value="";e.target.blur()}});
+window.addEventListener("hashchange",()=>route());
+fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{D=d;
+  D.players.forEach(p=>{byId[p.id]=p;byName[p.name.toLowerCase()]=p});
+  $("#names").innerHTML=D.players.map(p=>`<option value="${esc(p.name)}">`).join("");
+  $("#asof").textContent="Data as of "+D.data_local+" (Berlin)";
+  $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Updated every 4 hours. Malarin aka "The Purger"`;
+  route()}).catch(e=>{$("#app").innerHTML='<p>Could not load data. Please reload.</p>'});
+</script>
+</body>
+</html>
