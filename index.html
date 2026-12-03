@@ -332,7 +332,7 @@ fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{D=d;
   D.players.forEach(p=>{byId[p.id]=p;byName[p.name.toLowerCase()]=p});
   $("#names").innerHTML=D.players.map(p=>`<option value="${esc(p.name)}">`).join("");
   $("#asof").textContent="Data as of "+D.data_local+" (Berlin)";
-  $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Updated every 4 hours. Malarin aka "The Purger"`;
+  $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Updated hourly. Malarin aka "The Purger"`;
   route()}).catch(e=>{$("#app").innerHTML='<p>Could not load data. Please reload.</p>'});
 </script>
 </body>
