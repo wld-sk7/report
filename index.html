@@ -181,7 +181,7 @@ function pageOverview(){
      tip:i=>tipHtml(dd(lt[i].day)+(lt[i].partial?" (running)":""),["Clan total: "+n0(lt[i].total),"Median player: "+n0(lt[i].med)])})}
    <div class="sub">Clan total of crypt points per game day. Today (lighter) is still running.</div></div>
   <h2>Players and chest targets</h2>
-  <div class="sub">Today = running game day ${dd(D.game_day)} (until 18:00 Berlin), new chest data arrives from Chest Tracker about every 3 hours. Click a name for the personal page. Balance = sum of (actual - target) over all complete days since ${dd(D.goals_start)}</div>`;
+  <div class="sub">Today = running game day ${dd(D.game_day)} (until 18:00 Berlin), new chest data arrives from Chest Tracker about every 3 hours. Click a name for the personal page. Balance = sum of (actual - target) since ${dd(D.goals_start)}: the daily target is booked at the 18:00 reset, crypt points count as soon as they arrive.</div>`;
   h+=table([
     {h:"Player",v:p=>p.name,f:p=>plink(p)+(p.lead?` <span class="muted">${rankName(p.rank)}</span>`:""),asc:true},
     {h:"G",v:p=>p.G,t:"Guardsmen level"},
@@ -256,7 +256,7 @@ function pagePlayer(id){
   <div class="tiles">
    <div class="tile hero"><div class="k">Daily crypt target</div><div class="v">${n0(g.target)}</div><div class="x">${breakdown}</div></div>
    <div class="tile"><div class="k">Today ${run?dd(run.day):""}</div><div class="v">${run?n0(run.actual):"-"}</div><div class="x">of ${run?n0(run.target):"-"} &middot; game day ends 18:00 Berlin</div><div class="bar"><i style="width:${prog}%"></i></div></div>
-   <div class="tile"><div class="k">Balance</div><div class="v ${cls(g.balance)}">${sgn(g.balance)}</div><div class="x">${g.balance==null?"":g.balance>=0?"ahead of target":"behind target"} since ${dd(D.goals_start)}</div></div>
+   <div class="tile"><div class="k">Balance</div><div class="v ${cls(g.balance)}">${sgn(g.balance)}</div><div class="x">${g.balance==null?"":g.balance>=0?"ahead of target":"behind target"} since ${dd(D.goals_start)}, incl. today</div></div>
    <div class="tile"><div class="k">Crypts last 7 days</div><div class="v">${n0(p.crypt7)}</div><div class="x">clan percentile ${p.crypt7_pct==null?"-":Math.round(p.crypt7_pct)}</div></div>
    <div class="tile"><div class="k">Score</div><div class="v">${p.score==null?"-":Math.round(p.score)}</div><div class="x">percentile &middot; rank ${p.rank_score??"-"} of ${N}</div></div>
   </div>`;
@@ -266,7 +266,7 @@ function pagePlayer(id){
   h+=`<h2>Crypt points per day</h2><div class="card">${chart({title:"Crypt points per day",labels:days.map(dd),
     bars:{vals:p.crypt,color:"var(--s1)",name:"Your crypt points",partial:i=>days[i]===D.game_day},
     lines:[{vals:days.map(d=>lg[d]?lg[d].target:null),color:"var(--brand)",name:"Your target",step:true},{vals:cmed,color:"var(--med)",name:"Clan median",dash:true}],
-    tip:i=>{const d=days[i],l=lg[d];return tipHtml(dd(d)+(d===D.game_day?" (running)":""),["Crypt points: "+n0(p.crypt[i]),l?"Target: "+n0(l.target):"",l&&!l.run?`Day result: <span class="${cls(l.actual-l.target)}">${sgn(l.actual-l.target)}</span>`:"",cmed[i]!=null?"Clan median: "+n0(cmed[i]):""])}})}
+    tip:i=>{const d=days[i],l=lg[d];return tipHtml(dd(d)+(d===D.game_day?" (running)":""),["Crypt points: "+n0(p.crypt[i]),l?"Target: "+n0(l.target):"",l?`Day result${l.run?" so far":""}: <span class="${cls(l.actual-l.target)}">${sgn(l.actual-l.target)}</span>`:"",cmed[i]!=null?"Clan median: "+n0(cmed[i]):""])}})}
    <div class="sub">The target applies from ${dd(D.goals_start)} on. Today (lighter bar) is still running.</div></div>`;
   // Ancients
   h+=`<h2>Ancients and target effects</h2><div class="grid2"><div>`;
@@ -293,12 +293,12 @@ function pagePlayer(id){
     tip:i=>tipHtml(dd(arr[i].d),["Your points: "+(arr[i].v==null?"not in clan":n0(arr[i].v)),"Clan median: "+n0(arr[i].m)])}):`<p class="muted">No data.</p>`;
   h+=`<div class="grid2" style="margin-top:12px"><div class="card"><h3 style="margin-top:0">Rise history</h3>${hist(rh,"Rise history")}</div><div class="card"><h3 style="margin-top:0">Treasure history</h3>${hist(th,"Treasure history")}</div></div>`;
   // Daily log
-  h+=`<h2>Daily log</h2><div class="sub">Every complete game day: actual crypt points against the target; the difference is carried forward as the balance.</div>`;
+  h+=`<h2>Daily log</h2><div class="sub">At each 18:00 reset the day's target is booked; crypt points count as soon as Chest Tracker has them. The difference is carried forward as the balance.</div>`;
   h+=table([
     {h:"Game day",v:x=>x.day,f:x=>dd(x.day)+(x.run?' <span class="muted">running</span>':"")},
     {h:"Rise",v:x=>x.rise,f:x=>pct(x.rise,2)},{h:"Treasure",v:x=>x.tre,f:x=>pct(x.tre,2)},
     {h:"Target",v:x=>x.target,f:x=>n0(x.target)},{h:"Actual",v:x=>x.actual,f:x=>n0(x.actual)},
-    {h:"Day result",v:x=>x.run?null:x.actual-x.target,f:x=>x.run?"-":sgn(x.actual-x.target),cls:x=>x.run?"":cls(x.actual-x.target)},
+    {h:"Day result",v:x=>x.actual-x.target,f:x=>sgn(x.actual-x.target)+(x.run?' <span class="muted">so far</span>':""),cls:x=>cls(x.actual-x.target)},
     {h:"Balance",v:x=>x.bal,f:x=>sgn(x.bal),cls:x=>cls(x.bal)}],g.log,{sort:0,asc:false});
   // Information
   const parts=[["chests","Crypt chests"],["rise","Rise"],["treasure","Treasure"],["resources","Resources"],["might","Might growth"],["might_abs","Might"],["strength","Strength"],["strength_dev","Strength growth"]];
