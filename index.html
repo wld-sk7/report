@@ -181,12 +181,12 @@ function pageOverview(){
      tip:i=>tipHtml(dd(lt[i].day)+(lt[i].partial?" (running)":""),["Clan total: "+n0(lt[i].total),"Median player: "+n0(lt[i].med)])})}
    <div class="sub">Clan total of crypt points per game day. Today (lighter) is still running.</div></div>
   <h2>Players and chest targets</h2>
-  <div class="sub">Click a name for the personal page. Balance = sum of (actual - target) over all complete days since ${dd(D.goals_start)}</div>`;
+  <div class="sub">Today = running game day ${dd(D.game_day)} (until 18:00 Berlin), new chest data arrives from Chest Tracker about every 3 hours. Click a name for the personal page. Balance = sum of (actual - target) over all complete days since ${dd(D.goals_start)}</div>`;
   h+=table([
     {h:"Player",v:p=>p.name,f:p=>plink(p)+(p.lead?` <span class="muted">${rankName(p.rank)}</span>`:""),asc:true},
     {h:"G",v:p=>p.G,t:"Guardsmen level"},
     {h:"Target / day",v:p=>p.goal.target,f:p=>n0(p.goal.target),t:"Personal daily crypt target"},
-    {h:"Today",v:p=>p.goal.today_target?p.goal.today/p.goal.today_target:null,f:p=>p.goal.today==null?"-":n0(p.goal.today)+` <span class="muted">(${Math.round(100*p.goal.today/Math.max(1,p.goal.today_target))}%)</span>`,t:"Crypt points of the running game day"},
+    {h:"Today ("+dd(D.game_day)+")",v:p=>p.goal.today_target?p.goal.today/p.goal.today_target:null,f:p=>p.goal.today==null?"-":n0(p.goal.today)+` <span class="muted">(${Math.round(100*p.goal.today/Math.max(1,p.goal.today_target))}%)</span>`,t:"Crypt points of the running game day"},
     {h:"Balance",v:p=>p.goal.balance,f:p=>sgn(p.goal.balance),cls:p=>cls(p.goal.balance)},
     {h:"Crypts 7d",v:p=>p.crypt7,f:p=>n0(p.crypt7)},
     {h:"7d pct",v:p=>p.crypt7_pct,f:p=>p.crypt7_pct==null?"-":Math.round(p.crypt7_pct),cls:p=>p.crypt7_pct!=null&&p.crypt7_pct<=25?"low":(p.crypt7_pct>=75?"hi":"")},
@@ -328,8 +328,16 @@ $("#q").addEventListener("change",e=>{const p=byName[e.target.value.trim().toLow
 $("#q").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const v=e.target.value.trim().toLowerCase();if(!v)return;
   const p=byName[v]||D.players.find(x=>x.name.toLowerCase().includes(v));if(p){location.hash="#/p/"+p.id;e.target.value="";e.target.blur()}});
 window.addEventListener("hashchange",()=>route());
-fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{D=d;
-  D.players.forEach(p=>{byId[p.id]=p;byName[p.name.toLowerCase()]=p});
+function setData(d){D=d;for(const k in byId)delete byId[k];for(const k in byName)delete byName[k];
+  D.players.forEach(p=>{byId[p.id]=p;byName[p.name.toLowerCase()]=p})}
+let lastLoad=Date.now();
+function refresh(){if(document.hidden)return;lastLoad=Date.now();
+  fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(!D||d.data_local===D.data_local)return;
+    setData(d);$("#asof").textContent="Data as of "+D.data_local+" (Berlin)";route(true)}).catch(()=>{})}
+setInterval(refresh,5*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>60*1000)refresh()});
+window.addEventListener("pageshow",e=>{if(e.persisted)refresh()});
+fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{setData(d);
   $("#names").innerHTML=D.players.map(p=>`<option value="${esc(p.name)}">`).join("");
   $("#asof").textContent="Data as of "+D.data_local+" (Berlin)";
   $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Updated hourly. Malarin aka "The Purger"`;
