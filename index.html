@@ -157,6 +157,11 @@ function table(cols,rows,opt={}){
       el.querySelector("thead").innerHTML=head();el.querySelector("tbody").innerHTML=body()})},0);
   return`<div class="tw"><table id="${id}"><thead>${head()}</thead><tbody>${body()}</tbody></table></div>`}
 const plink=p=>`<a href="#/p/${p.id}">${esc(p.name)}</a>`;
+const p8v=p=>p.prog&&p.prog.p8!=null?(p.prog.G>=8?1.01:p.prog.p8):null;
+const p8txt=v=>v==null?"-":(v>1?"reached":v>0.99?">99%":v<0.01?"<1%":Math.round(v*100)+"%");
+const p8cls=v=>v==null?"":(v>=1?"hi":v>=0.7?"hi":v<0.3?"low":"");
+const p8word=v=>v==null?"":v>1?"reached":v>=0.7?"likely":v>=0.3?"possible":"unlikely";
+const fmtD=s=>s?s.slice(8,10)+"."+s.slice(5,7)+".":"-";
 
 /* ---------- pages ---------- */
 function completeDays(){return D.days.filter(d=>d<D.game_day)}
@@ -190,8 +195,25 @@ function pageOverview(){
     {h:"Balance",v:p=>p.goal.balance,f:p=>sgn(p.goal.balance),cls:p=>cls(p.goal.balance)},
     {h:"Crypts 7d",v:p=>p.crypt7,f:p=>n0(p.crypt7)},
     {h:"7d pct",v:p=>p.crypt7_pct,f:p=>p.crypt7_pct==null?"-":Math.round(p.crypt7_pct),cls:p=>p.crypt7_pct!=null&&p.crypt7_pct<=25?"low":(p.crypt7_pct>=75?"hi":"")},
+    {h:"G8 chance",v:p8v,f:p=>p8txt(p8v(p)),cls:p=>p8cls(p8v(p)),t:"Probability to reach G8 by "+fmtD(D.progress.deadline)+" (season end minus "+D.progress.buffer+" days buffer)"},
     {h:"Score",v:p=>p.score,f:p=>p.score==null?"-":Math.round(p.score),t:"Overall score, percentile 0-100"},
   ],P,{sort:0,asc:true});
+  h+=progressSection();
+  return h}
+function progressSection(){
+  const Pr=D.progress;if(!Pr||!Pr.matrix)return"";
+  const mi=Pr.might||[];
+  let h=`<h2>Troop levels</h2><div class="sub">Number of players per level (1 = not maintained in Chest Tracker).</div>`;
+  h+=table([{h:"Level",v:r=>r.lvl,f:r=>r.lvl===1?"1 (unknown)":r.lvl,asc:true},{h:"G",v:r=>r.G},{h:"M",v:r=>r.M},{h:"S",v:r=>r.S},{h:"E",v:r=>r.E}],Pr.matrix,{sort:0,asc:true});
+  h+=`<h2>Days per G level</h2><div class="sub">Completed stays (entered and left while tracked). "Model median" also counts players who are still in the level, so it is the realistic value where few players have left yet.</div>`;
+  const d1=v=>v==null?"-":(+v).toFixed(1);
+  h+=table([{h:"G level",v:r=>r.G,asc:true},{h:"Completed",v:r=>r.n},{h:"Min",v:r=>r.min,f:r=>d1(r.min)},{h:"Q1",v:r=>r.q1,f:r=>d1(r.q1)},{h:"Median",v:r=>r.med,f:r=>d1(r.med)},
+    {h:"Q3",v:r=>r.q3,f:r=>d1(r.q3)},{h:"Max",v:r=>r.max,f:r=>d1(r.max)},{h:"Still in level",v:r=>r.still},{h:"Model median",v:r=>r.model_med,f:r=>d1(r.model_med)}],Pr.stats,{sort:0,asc:true});
+  h+=`<div class="sub" style="margin-top:6px">G8 chance: simulated with each player's own pace, counted until ${fmtD(Pr.deadline)} (season end ${fmtD(Pr.season_end)} minus ${Pr.buffer} days buffer). Few players have finished G7 yet, so the G7 duration is still an estimate.</div>`;
+  if(mi.length)h+=`<h2>Might development</h2><div class="card">${chart({title:"Might of the clan",labels:mi.map(x=>dd(x.day)),
+    lines:[{vals:mi.map(x=>x.q3),color:"var(--s1)",name:"Top quarter (Q3)"},{vals:mi.map(x=>x.med),color:"var(--med)",name:"Median"},{vals:mi.map(x=>x.q1),color:"var(--s2)",name:"Bottom quarter (Q1)",dash:true}],
+    tip:i=>tipHtml(dd(mi[i].day),["Q3: "+big(mi[i].q3),"Median: "+big(mi[i].med),"Q1: "+big(mi[i].q1)])})}
+   <div class="sub">Might per game day across the current members. Growth is close to linear.</div></div>`;
   return h}
 
 function pageChests(){
@@ -253,6 +275,7 @@ function pagePlayer(id){
   const breakdown=`${n0(D.base)} &times; (1 ${g.rise_eff>=0?"+":"-"} ${Math.abs(g.rise_eff).toFixed(2).replace(/\.?0+$/,"")}% Rise ${g.tre_eff>=0?"+":"-"} ${Math.abs(g.tre_eff).toFixed(2).replace(/\.?0+$/,"")}% Treasure)`;
   let h=`<div class="sub"><a href="#/">&larr; All players</a></div>
   <h1>${esc(p.name)}</h1><div class="sub">${esc(rankName(p.rank))} &middot; G${p.G??"?"} M${p.M??"?"} S${p.S??"?"} E${p.E??"?"} &middot; ${p.tenure!=null?Math.floor(p.tenure)+" days in the clan":""}</div>
+  ${g8hero(p)}
   <div class="tiles">
    <div class="tile hero"><div class="k">Daily crypt target</div><div class="v">${n0(g.target)}</div><div class="x">${breakdown}</div></div>
    <div class="tile"><div class="k">Today ${run?dd(run.day):""}</div><div class="v">${run?n0(run.actual):"-"}</div><div class="x">of ${run?n0(run.target):"-"} &middot; game day ends 18:00 Berlin</div><div class="bar"><i style="width:${prog}%"></i></div></div>
@@ -260,6 +283,7 @@ function pagePlayer(id){
    <div class="tile"><div class="k">Crypts last 7 days</div><div class="v">${n0(p.crypt7)}</div><div class="x">clan percentile ${p.crypt7_pct==null?"-":Math.round(p.crypt7_pct)}</div></div>
    <div class="tile"><div class="k">Score</div><div class="v">${p.score==null?"-":Math.round(p.score)}</div><div class="x">percentile &middot; rank ${p.rank_score??"-"} of ${N}</div></div>
   </div>`;
+  h+=g8plan(p);
   // Chart: crypt points per day vs target
   const days=D.days,lg={};g.log.forEach(x=>lg[x.day]=x);
   const cmed=days.map(d=>{const x=D.clan.crypt_lt.find(y=>y.day===d);return x&&!x.partial?x.med:null});
@@ -309,6 +333,18 @@ function pagePlayer(id){
    <div class="sub" style="margin-top:8px">Might ${big(p.might)} (percentile ${Math.round(p.might_pct??0)}) &middot; growth ${p.growth==null?"-":p.growth.toFixed(1)+"% over 3 days"} &middot; strength percentile ${Math.round(p.strength??0)}</div></div>
    <div class="card"><h3 style="margin-top:0">Might</h3>${mh.length?chart({title:"Might",half:true,h:190,labels:mg,maxTicks:7,lines:[{vals:mh,color:"var(--med)",name:"Might"}],tip:i=>tipHtml(mg[i],["Might: "+big(mh[i])])}):'<p class="muted">No data.</p>'}</div></div>`;
   return h}
+
+function g8hero(p){const pr=p.prog,P=D.progress;if(!pr)return"";const v=p8v(p);
+  const col=v>=0.7?"var(--good)":v<0.3?"var(--bad)":"var(--text)";
+  const sub=v>1?"G8 reached":`chance to reach G8 by ${fmtD(P.deadline)} (season end ${fmtD(P.season_end)} minus ${P.buffer} days buffer)`;
+  return`<div class="card" style="border-left:6px solid ${col};margin:12px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    <div style="font-size:40px;font-weight:800;color:${col};font-variant-numeric:tabular-nums">${v>1?"G8":p8txt(v)}</div>
+    <div><div style="font-weight:700;font-size:17px">${v>1?"Target reached":"G8: "+p8word(v)}</div><div class="sub">${sub}</div>
+    <div class="sub">Now G${pr.G}, ${pr.since_known?"since "+fmtD(pr.since)+" ("+Math.floor(pr.since_days)+" days)":"at least "+Math.floor(pr.since_days)+" days"} &middot; your pace ${pr.pace<=0.95?"faster than":pr.pace>=1.05?"slower than":"like"} the clan median</div></div></div>`}
+function g8plan(p){const pr=p.prog;if(!pr||!pr.plan||!pr.plan.length)return"";
+  return`<h2>Road to G8</h2><div class="sub">"Normal" = when you get there at your own pace. "Latest" = the last date that still gets you to G8 by ${fmtD(D.progress.deadline)}</div>`+
+  table([{h:"Level",v:x=>x.G,f:x=>"G"+x.G,asc:true},{h:"Normal by",v:x=>x.normal,f:x=>fmtD(x.normal)},{h:"Latest by",v:x=>x.latest,f:x=>fmtD(x.latest),cls:x=>x.late?"low":""},
+    {h:"Status",v:x=>x.late?1:0,f:x=>x.late?"behind schedule":"on track",cls:x=>x.late?"low":"hi"}],pr.plan,{sort:0,asc:true})}
 
 /* ---------- router ---------- */
 function route(keep){
