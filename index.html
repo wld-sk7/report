@@ -317,12 +317,13 @@ function pagePlayer(id){
     tip:i=>tipHtml(dd(arr[i].d),["Your points: "+(arr[i].v==null?"not in clan":n0(arr[i].v)),"Clan median: "+n0(arr[i].m)])}):`<p class="muted">No data.</p>`;
   h+=`<div class="grid2" style="margin-top:12px"><div class="card"><h3 style="margin-top:0">Rise history</h3>${hist(rh,"Rise history")}</div><div class="card"><h3 style="margin-top:0">Treasure history</h3>${hist(th,"Treasure history")}</div></div>`;
   // Daily log
-  h+=`<h2>Daily log</h2><div class="sub">At each 18:00 reset the day's target is booked; crypt points count as soon as Chest Tracker has them. The difference is carried forward as the balance.</div>`;
+  h+=`<h2>Daily log</h2><div class="sub">At each 18:00 reset the day's target is booked, plus 10% interest on a negative balance (from 15.12.); crypt points count as soon as Chest Tracker has them. The difference is carried forward as the balance.</div>`;
   h+=table([
     {h:"Game day",v:x=>x.day,f:x=>dd(x.day)+(x.run?' <span class="muted">running</span>':"")},
     {h:"Rise",v:x=>x.rise,f:x=>pct(x.rise,2)},{h:"Treasure",v:x=>x.tre,f:x=>pct(x.tre,2)},
     {h:"Target",v:x=>x.target,f:x=>n0(x.target)},{h:"Actual",v:x=>x.actual,f:x=>n0(x.actual)},
-    {h:"Day result",v:x=>x.actual-x.target,f:x=>sgn(x.actual-x.target)+(x.run?' <span class="muted">so far</span>':""),cls:x=>cls(x.actual-x.target)},
+    {h:"Interest",v:x=>x.int||0,f:x=>x.int?sgn(x.int):"-",cls:x=>x.int?"neg":"",t:"10% interest on a negative balance, booked at the reset"},
+    {h:"Day result",v:x=>x.actual-x.target+(x.int||0),f:x=>sgn(x.actual-x.target+(x.int||0))+(x.run?' <span class="muted">so far</span>':""),cls:x=>cls(x.actual-x.target+(x.int||0)),t:"Actual - target + interest"},
     {h:"Balance",v:x=>x.bal,f:x=>sgn(x.bal),cls:x=>cls(x.bal)}],g.log,{sort:0,asc:false});
   // Information
   const parts=[["chests","Crypt chests"],["rise","Rise"],["treasure","Treasure"],["resources","Resources"],["might","Might growth"],["might_abs","Might"],["strength","Strength"],["strength_dev","Strength growth"]];
