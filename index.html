@@ -365,8 +365,14 @@ $("#q").addEventListener("change",e=>{const p=byName[e.target.value.trim().toLow
 $("#q").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const v=e.target.value.trim().toLowerCase();if(!v)return;
   const p=byName[v]||D.players.find(x=>x.name.toLowerCase().includes(v));if(p){location.hash="#/p/"+p.id;e.target.value="";e.target.blur()}});
 window.addEventListener("hashchange",()=>route());
-function setAsof(){$("#asof").textContent="Latest chest: "+(D.chests_local||D.data_local)+" (Berlin)";$("#asof").title="Most recent chest opening that Chest Tracker has delivered. Page refreshed "+D.data_local+".";
-  const f=$("#pgupd");if(f)f.textContent=D.data_local}
+function ago(iso){if(!iso)return"";const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
+  if(m<1)return"just now";const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
+  return(d?d+" d ":"")+(h?h+" h ":"")+(d?"":mm+" min ")+"ago"}
+function setAsof(){if(!D)return;
+  $("#asof").textContent="Latest chest: "+(D.chests_utc?ago(D.chests_utc)+" ("+(D.chests_local||"").slice(-5)+" Berlin)":D.data_local);
+  $("#asof").title="Most recent chest opening that Chest Tracker has delivered: "+(D.chests_local||"-")+" (Berlin). Page refreshed "+D.data_local+" (Berlin).";
+  const f=$("#pgupd");if(f)f.textContent=D.data_utc?ago(D.data_utc):D.data_local}
+setInterval(setAsof,60000);
 function setData(d){D=d;for(const k in byId)delete byId[k];for(const k in byName)delete byName[k];
   D.players.forEach(p=>{byId[p.id]=p;byName[p.name.toLowerCase()]=p})}
 let lastLoad=Date.now();
@@ -378,8 +384,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
 window.addEventListener("pageshow",e=>{if(e.persisted)refresh()});
 fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{setData(d);
   $("#names").innerHTML=D.players.map(p=>`<option value="${esc(p.name)}">`).join("");
+  $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Page refreshed <span id="pgupd"></span> (every hour). Chest Tracker delivers new chests about every 3 hours. Malarin aka "The Purger"`;
   setAsof();
-  $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Page refreshed <span id="pgupd">${esc(D.data_local)}</span> (Berlin), hourly. Chest Tracker delivers new chests about every 3 hours. Malarin aka "The Purger"`;
   route()}).catch(e=>{$("#app").innerHTML='<p>Could not load data. Please reload.</p>'});
 </script>
 </body>
