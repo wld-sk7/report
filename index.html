@@ -319,11 +319,11 @@ function pagePlayer(id){
   // Daily log
   h+=`<h2>Daily log</h2><div class="sub">At each 18:00 reset the day's target is booked, plus 10% interest on a negative balance (from 15.12.); crypt points count as soon as Chest Tracker has them. The difference is carried forward as the balance.</div>`;
   h+=table([
-    {h:"Game day",v:x=>x.day,f:x=>dd(x.day)+(x.run?' <span class="muted">running</span>':"")},
+    {h:"Game day",v:x=>x.day,f:x=>dd(x.day)+(x.run?' <span class="muted">running</span>':"")+(x.adj?` <span class="muted">&middot; adjustment ${sgn(x.adj)}</span>`:"")},
     {h:"Rise",v:x=>x.rise,f:x=>pct(x.rise,2)},{h:"Treasure",v:x=>x.tre,f:x=>pct(x.tre,2)},
     {h:"Target",v:x=>x.target,f:x=>n0(x.target)},{h:"Actual",v:x=>x.actual,f:x=>n0(x.actual)},
     {h:"Interest",v:x=>x.int||0,f:x=>x.int?sgn(x.int):"-",cls:x=>x.int?"neg":"",t:"10% interest on a negative balance, booked at the reset"},
-    {h:"Day result",v:x=>x.actual-x.target+(x.int||0),f:x=>sgn(x.actual-x.target+(x.int||0))+(x.run?' <span class="muted">so far</span>':""),cls:x=>cls(x.actual-x.target+(x.int||0)),t:"Actual - target + interest"},
+    {h:"Day result",v:x=>x.actual-x.target+(x.int||0)+(x.adj||0),f:x=>sgn(x.actual-x.target+(x.int||0)+(x.adj||0))+(x.run?' <span class="muted">so far</span>':""),cls:x=>cls(x.actual-x.target+(x.int||0)+(x.adj||0)),t:"Actual - target + interest"},
     {h:"Balance",v:x=>x.bal,f:x=>sgn(x.bal),cls:x=>cls(x.bal)}],g.log,{sort:0,asc:false});
   // Information
   const parts=[["chests","Crypt chests"],["rise","Rise"],["treasure","Treasure"],["resources","Resources"],["might","Might growth"],["might_abs","Might"],["strength","Strength"],["strength_dev","Strength growth"]];
