@@ -365,19 +365,21 @@ $("#q").addEventListener("change",e=>{const p=byName[e.target.value.trim().toLow
 $("#q").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const v=e.target.value.trim().toLowerCase();if(!v)return;
   const p=byName[v]||D.players.find(x=>x.name.toLowerCase().includes(v));if(p){location.hash="#/p/"+p.id;e.target.value="";e.target.blur()}});
 window.addEventListener("hashchange",()=>route());
+function setAsof(){$("#asof").textContent="Latest chest: "+(D.chests_local||D.data_local)+" (Berlin)";$("#asof").title="Most recent chest opening that Chest Tracker has delivered. Page refreshed "+D.data_local+".";
+  const f=$("#pgupd");if(f)f.textContent=D.data_local}
 function setData(d){D=d;for(const k in byId)delete byId[k];for(const k in byName)delete byName[k];
   D.players.forEach(p=>{byId[p.id]=p;byName[p.name.toLowerCase()]=p})}
 let lastLoad=Date.now();
 function refresh(){if(document.hidden)return;lastLoad=Date.now();
   fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(!D||d.data_local===D.data_local)return;
-    setData(d);$("#asof").textContent="Data as of "+D.data_local+" (Berlin)";route(true)}).catch(()=>{})}
+    setData(d);setAsof();route(true)}).catch(()=>{})}
 setInterval(refresh,5*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>60*1000)refresh()});
 window.addEventListener("pageshow",e=>{if(e.persisted)refresh()});
 fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{setData(d);
   $("#names").innerHTML=D.players.map(p=>`<option value="${esc(p.name)}">`).join("");
-  $("#asof").textContent="Data as of "+D.data_local+" (Berlin)";
-  $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Updated hourly. Malarin aka "The Purger"`;
+  setAsof();
+  $("#foot").innerHTML=`Full report (PDF): <a href="${esc(D.report_url)}">${esc(D.report_url)}</a> &middot; Page refreshed <span id="pgupd">${esc(D.data_local)}</span> (Berlin), hourly. Chest Tracker delivers new chests about every 3 hours. Malarin aka "The Purger"`;
   route()}).catch(e=>{$("#app").innerHTML='<p>Could not load data. Please reload.</p>'});
 </script>
 </body>
