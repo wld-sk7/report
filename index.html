@@ -52,6 +52,7 @@ th{font-size:12px;color:var(--text2);font-weight:600;position:sticky;top:0;backg
 th:first-child,td:first-child{text-align:left}
 th.sorted::after{content:" \25BE"}th.sorted.asc::after{content:" \25B4"}
 tr:hover td{background:rgba(127,127,127,.06)}
+tr.total td{font-weight:700;background:rgba(127,127,127,.10);border-bottom:2px solid var(--axis)}
 td.low{color:var(--bad);font-weight:600}
 td.hi{color:var(--good);font-weight:600}
 .muted{color:var(--text2)}
@@ -149,7 +150,8 @@ function table(cols,rows,opt={}){
   function body(){const c=cols[state.k],key=c.sort||c.v;
     const r=rows.slice().sort((a,b)=>{let x=key(a),y=key(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;
       if(typeof x==="string")return state.asc?x.localeCompare(y):y.localeCompare(x);return state.asc?x-y:y-x});
-    return r.map(row=>"<tr>"+cols.map(c=>{const cl=c.cls?c.cls(row):"";return`<td class="${cl}">${c.f?c.f(row):esc(c.v(row))}</td>`}).join("")+"</tr>").join("")}
+    const top=opt.top?`<tr class="total">`+cols.map(c=>`<td>${opt.top[c.h]??""}</td>`).join("")+"</tr>":"";
+    return top+r.map(row=>"<tr>"+cols.map(c=>{const cl=c.cls?c.cls(row):"";return`<td class="${cl}">${c.f?c.f(row):esc(c.v(row))}</td>`}).join("")+"</tr>").join("")}
   function head(){return"<tr>"+cols.map((c,i)=>`<th data-k="${i}" class="${i===state.k?"sorted"+(state.asc?" asc":""):""}" title="${esc(c.t||"")}">${esc(c.h)}</th>`).join("")+"</tr>"}
   setTimeout(()=>{const el=document.getElementById(id);if(!el)return;
     el.addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const k=+th.dataset.k;
@@ -261,7 +263,10 @@ const RES_NAMES={scientifictractates:"Tractates",boards:"Boards",cement:"Cement"
 function pageResources(){
   const cols=[{h:"Player",v:r=>r.name,f:r=>r.id?`<a href="#/p/${r.id}">${esc(r.name)}</a>`:esc(r.name),asc:true}];
   D.res.cols.forEach(c=>cols.push({h:RES_NAMES[c]||c,v:r=>r.vals[c],f:r=>c==="speedups"?(r.vals[c]==null?"-":(+r.vals[c]).toFixed(1)):big(r.vals[c]),cls:r=>r.low[c]?"low":""}));
-  return`<h1>Clan resources</h1><div class="sub">Cumulative donations to the clan since tracking started (dragon coins: net of payouts received). Red: among the 20 lowest of that resource.</div>`+table(cols,D.res.rows,{sort:0,asc:true})}
+  const top={Player:"Total ("+D.res.rows.length+" players)"};
+  D.res.cols.forEach(c=>{const sum=D.res.rows.reduce((a,r)=>a+(+r.vals[c]||0),0);top[RES_NAMES[c]||c]=c==="speedups"?sum.toFixed(1):big(sum)});
+  const st=D.res.dc_storage!=null?` Dragon coins in clan storage according to Chest Tracker (all donations minus all payouts, incl. former members): <b>${n0(D.res.dc_storage)}</b>.`:"";
+  return`<h1>Clan resources</h1><div class="sub">Cumulative donations to the clan since tracking started (dragon coins: net of payouts received). Red: among the 20 lowest of that resource.${st}</div>`+table(cols,D.res.rows,{sort:0,asc:true,top})}
 
 function pageRules(){
   return`<h1>Rules</h1><h2>Personal daily crypt target</h2><ul class="rules">${D.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>
