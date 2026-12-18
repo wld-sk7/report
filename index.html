@@ -264,7 +264,7 @@ function pageResources(){
   const cols=[{h:"Player",v:r=>r.name,f:r=>r.id?`<a href="#/p/${r.id}">${esc(r.name)}</a>`:esc(r.name),asc:true}];
   D.res.cols.forEach(c=>cols.push({h:RES_NAMES[c]||c,v:r=>r.vals[c],f:r=>c==="speedups"?(r.vals[c]==null?"-":(+r.vals[c]).toFixed(1)):big(r.vals[c]),cls:r=>r.low[c]?"low":""}));
   const top={Player:"Total ("+D.res.rows.length+" players)"};
-  D.res.cols.forEach(c=>{const sum=D.res.rows.reduce((a,r)=>a+(+r.vals[c]||0),0);top[RES_NAMES[c]||c]=c==="speedups"?sum.toFixed(1):big(sum)});
+  D.res.cols.forEach(c=>{const sum=D.res.rows.reduce((a,r)=>a+(+r.vals[c]||0),0);top[RES_NAMES[c]||c]=c==="speedups"?sum.toFixed(1):c==="dragoncoins"?n0(sum):big(sum)});
   const st=D.res.dc_storage!=null?` Dragon coins in clan storage according to Chest Tracker (all donations minus all payouts, incl. former members): <b>${n0(D.res.dc_storage)}</b>.`:"";
   return`<h1>Clan resources</h1><div class="sub">Cumulative donations to the clan since tracking started (dragon coins: net of payouts received). Red: among the 20 lowest of that resource.${st}</div>`+table(cols,D.res.rows,{sort:0,asc:true,top})}
 
