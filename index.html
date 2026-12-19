@@ -185,8 +185,9 @@ function pageOverview(){
   </div>
   <div class="card">${chart({title:"Clan crypt points per day",labels:lt.map(x=>dd(x.day)),
      bars:{vals:lt.map(x=>x.total),color:"var(--s1)",name:"Clan total",partial:i=>lt[i].partial},
-     tip:i=>tipHtml(dd(lt[i].day)+(lt[i].partial?" (running)":""),["Clan total: "+n0(lt[i].total),"Median player: "+n0(lt[i].med)])})}
-   <div class="sub">Clan total of crypt points per game day. Today (lighter) is still running.</div></div>
+     lines:[{vals:lt.map(x=>x.target??null),color:"var(--bad)",name:"Clan target (sum of all daily targets)",step:true}],
+     tip:i=>tipHtml(dd(lt[i].day)+(lt[i].partial?" (running)":""),["Clan total: "+n0(lt[i].total),lt[i].target!=null?"Clan target: "+n0(lt[i].target)+(lt[i].partial?"":` (${lt[i].total>=lt[i].target?"+":""}${Math.round(100*(lt[i].total/lt[i].target-1))}%)`):"","Median player: "+n0(lt[i].med)])})}
+   <div class="sub">Clan total of crypt points per game day. The red line is the sum of all players' personal daily targets (from ${dd(D.goals_start)} on). Today (lighter) is still running.</div></div>
   <h2>Players and chest targets</h2>
   <div class="sub">Today = running game day ${dd(D.game_day)} (until 18:00 Berlin), new chest data arrives from Chest Tracker about every 3 hours. Click a name for the personal page. Balance = sum of (actual - target) since ${dd(D.goals_start)}: the daily target is booked at the 18:00 reset, crypt points count as soon as they arrive.</div>`;
   h+=table([
@@ -324,7 +325,7 @@ function pagePlayer(id){
   // Daily log
   h+=`<h2>Daily log</h2><div class="sub">At each 18:00 reset the day's target is booked, plus 10% interest on a negative balance (from 15.12.); crypt points count as soon as Chest Tracker has them. The difference is carried forward as the balance.</div>`;
   h+=table([
-    {h:"Game day",v:x=>x.day,f:x=>dd(x.day)+(x.run?' <span class="muted">running</span>':"")+(x.adj?` <span class="muted">&middot; adjustment ${sgn(x.adj)}</span>`:"")},
+    {h:"Game day",v:x=>x.day,f:x=>dd(x.day)+(x.run?' <span class="muted">running</span>':"")+(x.note?` <span class="muted">&middot; ${esc(x.note)}</span>`:(x.adj?` <span class="muted">&middot; adjustment ${sgn(x.adj)}</span>`:""))},
     {h:"Rise",v:x=>x.rise,f:x=>pct(x.rise,2)},{h:"Treasure",v:x=>x.tre,f:x=>pct(x.tre,2)},
     {h:"Target",v:x=>x.target,f:x=>n0(x.target)},{h:"Actual",v:x=>x.actual,f:x=>n0(x.actual)},
     {h:"Interest",v:x=>x.int||0,f:x=>x.int?sgn(x.int):"-",cls:x=>x.int?"neg":"",t:"10% interest on a negative balance, booked at the reset"},
