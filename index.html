@@ -193,6 +193,7 @@ function pageOverview(){
   h+=table([
     {h:"Player",v:p=>p.name,f:p=>plink(p)+(p.lead?` <span class="muted">${rankName(p.rank)}</span>`:""),asc:true},
     {h:"G",v:p=>p.G,t:"Guardsmen level"},
+    {h:"Vault",v:p=>p.vault==null?null:(p.vault?1:0),f:p=>p.vault==null?"-":(p.vault?"Yes":"No"),cls:p=>p.vault==null?"":(p.vault?"hi":"low"),t:vaultTip()},
     {h:"Target / day",v:p=>p.goal.target,f:p=>n0(p.goal.target),t:"Personal daily crypt target"},
     {h:"Today ("+dd(D.game_day)+")",v:p=>p.goal.today_target?p.goal.today/p.goal.today_target:null,f:p=>p.goal.today==null?"-":n0(p.goal.today)+` <span class="muted">(${Math.round(100*p.goal.today/Math.max(1,p.goal.today_target))}%)</span>`,t:"Crypt points of the running game day"},
     {h:"Balance",v:p=>p.goal.balance,f:p=>sgn(p.goal.balance),cls:p=>cls(p.goal.balance)},
@@ -203,6 +204,8 @@ function pageOverview(){
   ],P,{sort:0,asc:true});
   h+=progressSection();
   return h}
+function vaultTip(){const v=D.vault_event||{};if(!v.day)return "Vault built in the Ancients Treasure event (no data yet)";
+  return "Vault built in the Ancients Treasure event "+(v.status==="pending"?"running until ":"of ")+dd(v.day)+": "+v.built+" of "+v.entries+" players. - = no entry for this event"}
 function progressSection(){
   const Pr=D.progress;if(!Pr||!Pr.matrix)return"";
   const mi=Pr.might||[];
